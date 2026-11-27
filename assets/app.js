@@ -36,6 +36,7 @@
 
   function renderHome() {
     document.title = `${profile.name} · ${profile.role || "Portfolio"}`;
+    const emails = [].concat(profile.email || []).filter(Boolean);
     const list = projects.filter(visible);
     const tags = ["전체", ...new Set(list.flatMap(p => p.tags || []))];
     const shown = activeTag === "전체" ? list : list.filter(p => (p.tags || []).includes(activeTag));
@@ -46,7 +47,7 @@
         <h1>${esc(profile.headline || profile.name)}</h1>
         <p class="tagline">${esc(profile.tagline)}</p>
         <div class="links">
-          ${profile.email ? `<a class="btn primary" href="mailto:${esc(profile.email)}">이메일 보내기</a>` : ""}
+          ${emails[0] ? `<a class="btn primary" href="mailto:${esc(emails[0])}">이메일 보내기</a>` : ""}
           ${Object.entries(profile.links || {}).filter(([, v]) => v).map(([k, v]) => `<a class="btn" href="${esc(v)}" target="_blank" rel="noopener">${esc(linkLabel[k] || k)} ↗</a>`).join("")}
           ${profile.resume ? `<a class="btn" href="${esc(profile.resume)}" target="_blank">이력서 PDF</a>` : ""}
         </div>
@@ -91,7 +92,7 @@
 
       <section id="contact">
         <h2>연락처</h2>
-        <p>${profile.email ? `<a href="mailto:${esc(profile.email)}">${esc(profile.email)}</a>` : ""}${profile.phone ? ` · ${esc(profile.phone)}` : ""}</p>
+        <p>${emails.map(e => `<a href="mailto:${esc(e)}">${esc(e)}</a>`).join("<br>")}${profile.phone ? `<br>${esc(profile.phone)}` : ""}</p>
       </section>`;
 
     app.querySelectorAll(".filter").forEach(b => b.onclick = () => {
